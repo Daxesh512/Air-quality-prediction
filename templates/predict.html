@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css"
+    crossorigin="anonymous">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+    rel="stylesheet">
+
+  <title>AQI Prediction</title>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    .container {
+      margin-top: 40px;
+    }
+
+    .head {
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      font-weight: 600;
+      font-size: 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    select,
+    input[type="date"] {
+      border-radius: 10px;
+      border: none;
+      padding: 10px 12px;
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    .btn-dark {
+      background: #ff6600;
+      border: none;
+      border-radius: 25px;
+      padding: 10px 30px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-dark:hover {
+      background: #e05500;
+      transform: scale(1.05);
+    }
+
+    .result_card .card {
+      border-radius: 20px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .result_card h3 {
+      font-weight: 600;
+    }
+
+    .text {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #f1f1f1;
+    }
+
+    .bold {
+      font-weight: 600;
+      color: #ffd166;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container text-center">
+    <h2 class="head mb-2">🌍 Air Quality Modelling Using Deep Learning By UpdateGadh</h2>
+    <h4 class="head mb-4">A Case Study</h4>
+
+    <div class="row justify-content-center my-5">
+      <!-- Form card -->
+      <div class="col-md-4">
+        <div class="card p-4">
+          <div class="card-header bg-transparent">🔎 Check Air Quality</div>
+          <div class="card-body">
+            <form method="post" action="/predict">
+              <label for="date" class="form-label">Date:</label>
+              <input class="form-control" type="date" name="date" max="2021-08-27" required>
+
+              <label for="location" class="form-label mt-3">Location:</label>
+              <select id="location" name="loc" class="form-control">
+                <option value="" disabled selected>Select Location</option>
+                <option value="9.95823,76.32523">Vytilla</option>
+                <option value="10.07969,76.29677">Eloor 1</option>
+                <option value="10.07435,76.30394">Eloor 2</option>
+                <option value="9.98793,76.35069">Irumpanam</option>
+                <option value="10.0502,76.31237">Kalamassery</option>
+                <option value="9.96291,76.28591">MG</option>
+                <option value="9.96519,76.29201">South</option>
+                <option value="9.9921,76.3019">Kaloor</option>
+                <option value="10.023676,76.311624">Edapally</option>
+                <option value="10.0159,76.3419">Kakkanad</option>
+                <option value="10.0038,76.3427">CSEZ</option>
+                <option value="10.0762,76.3261">Panthalam</option>
+                <option value="10.0014,76.3101">Palarivattom</option>
+                <option value="9.948683,76.346362">Thrippunithara</option>
+                <option value="9.9368,76.3180">Maradu</option>
+                <option value="9.9542,76.3024">Kadavanthra</option>
+                <option value="9.9422,76.3002">Thevara</option>
+                <option value="10.1768,76.4751">Cheranellur</option>
+                <option value="10.0534,76.3029">Manjummel</option>
+                <option value="10.0119,76.3673">Smart City Kochi</option>
+                <option value="10.0327,76.331">Thrikkakara</option>
+                <option value="9.9772,76.2773">Marine Drive</option>
+                <option value="9.9474,76.2723">Kochi Naval Airport</option>
+                <option value="9.9578,76.2555">Mattanchery</option>
+                <option value="9.9658,76.2421">Fort Kochi</option>
+                <option value="9.9164,76.2914">Edakochi</option>
+              </select>
+
+              <button type="submit" class="btn btn-dark mt-3">PREDICT</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prediction result card -->
+      <div class="col-md-6 result_card mt-4 mt-md-0">
+        <div class="card border-light" style="background-color: {{ color }};">
+          <div class="card-body">
+            <h3 class="head text-light">Air Quality Index: <strong>{{ prediction }}</strong></h3>
+            <h3 class="head text-light">Category: <strong>{{ result }}</strong></h3>
+            <p class="text mt-3">{% autoescape false %} {{ text }} {% endautoescape %}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AQI categories -->
+    <div class="row my-5 px-2">
+      <div class="col-md-10 mx-auto">
+        <h3 class="head">📊 Air Quality Index Categories</h3>
+        <p class="text">
+          <span class="bold">Good (0–50)</span> - Minimal Impact.<br><br>
+          <span class="bold">Satisfactory (51–100)</span> - Minor breathing discomfort to sensitive people.<br><br>
+          <span class="bold">Moderate (101–200)</span> - Discomfort for people with lung/heart disease, children, elderly.<br><br>
+          <span class="bold">Poor (201–300)</span> - Prolonged exposure may affect heart/lung patients.<br><br>
+          <span class="bold">Very Poor (301–400)</span> - May cause respiratory illness on prolonged exposure.<br><br>
+          <span class="bold">Severe (401–500)</span> - Health impacts even on healthy people during light activity.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
